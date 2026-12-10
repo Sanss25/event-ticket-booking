@@ -1,9 +1,10 @@
+import { Prisma } from '@prisma/client';
 import { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
 import { AppError } from '../errors/app-error';
 
 /**
- * Central Express error-handling middleware translating domain and validation errors into HTTP responses.
+ * Central Express error-handling middleware translating domain, validation, and DB errors into HTTP responses.
  */
 export function errorMiddleware(
   err: unknown,
@@ -27,6 +28,11 @@ export function errorMiddleware(
         message: issue.message,
       })),
     });
+    return;
+  }
+
+  if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+    res.status(409).json({ error: 'Resource already exists' });
     return;
   }
 

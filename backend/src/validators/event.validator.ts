@@ -31,7 +31,7 @@ export const paginationQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
-export const searchEventsQuerySchema = z.object({
+export const searchEventsQuerySchema = paginationQuerySchema.extend({
   name: z.string().trim().min(1).optional(),
   venue: z.string().trim().min(1).optional(),
   category: z.enum(EVENT_CATEGORIES).optional(),
@@ -39,8 +39,6 @@ export const searchEventsQuerySchema = z.object({
   dateTo: isoDateString.optional(),
   minPrice: z.coerce.number().int().min(0).optional(),
   maxPrice: z.coerce.number().int().min(0).optional(),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(10),
 });
 
 export type CreateEventDto = z.infer<typeof createEventSchema>;

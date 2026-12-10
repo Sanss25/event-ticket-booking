@@ -8,6 +8,34 @@ import {
   UpdateEventInput,
 } from './interfaces';
 
+function buildSearchWhere(filters: EventSearchFilters): Prisma.EventWhereInput {
+  const where: Prisma.EventWhereInput = {};
+
+  if (filters.name) {
+    where.name = { contains: filters.name };
+  }
+  if (filters.venue) {
+    where.venue = { contains: filters.venue };
+  }
+  if (filters.category) {
+    where.category = filters.category;
+  }
+  if (filters.dateFrom || filters.dateTo) {
+    where.dateTime = {
+      ...(filters.dateFrom ? { gte: filters.dateFrom } : {}),
+      ...(filters.dateTo ? { lte: filters.dateTo } : {}),
+    };
+  }
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+    where.ticketPriceMinor = {
+      ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
+      ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
+    };
+  }
+
+  return where;
+}
+
 export class PrismaEventRepository implements IEventRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -24,60 +52,11 @@ export class PrismaEventRepository implements IEventRepository {
   }
 
   async findUpcoming(now: Date, page: number, limit: number): Promise<EventPageData> {
-    const where: Prisma.EventWhereInput = { dateTime: { gt: now } };
-    const skip = (page - 1) * limit;
-
-    const [items, total] = await Promise.all([
-      this.prisma.event.findMany({
-        where,
-        orderBy: { dateTime: 'asc' },
-        skip,
-        take: limit,
-      }),
-      this.prisma.event.count({ where }),
-    ]);
-
-    return { items, total };
+    return this.findPaginated({ dateTime: { gt: now } }, page, limit);
   }
 
   async search(filters: EventSearchFilters): Promise<EventPageData> {
-    const where: Prisma.EventWhereInput = {};
-
-    if (filters.name) {
-      where.name = { contains: filters.name };
-    }
-    if (filters.venue) {
-      where.venue = { contains: filters.venue };
-    }
-    if (filters.category) {
-      where.category = filters.category;
-    }
-    if (filters.dateFrom || filters.dateTo) {
-      where.dateTime = {
-        ...(filters.dateFrom ? { gte: filters.dateFrom } : {}),
-        ...(filters.dateTo ? { lte: filters.dateTo } : {}),
-      };
-    }
-    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
-      where.ticketPriceMinor = {
-        ...(filters.minPrice !== undefined ? { gte: filters.minPrice } : {}),
-        ...(filters.maxPrice !== undefined ? { lte: filters.maxPrice } : {}),
-      };
-    }
-
-    const skip = (filters.page - 1) * filters.limit;
-
-    const [items, total] = await Promise.all([
-      this.prisma.event.findMany({
-        where,
-        orderBy: { dateTime: 'asc' },
-        skip,
-        take: filters.limit,
-      }),
-      this.prisma.event.count({ where }),
-    ]);
-
-    return { items, total };
+    return this.findPaginated(buildSearchWhere(filters), filters.page, filters.limit);
   }
 
   async update(id: string, data: UpdateEventInput): Promise<EventRecord> {
@@ -89,5 +68,23 @@ export class PrismaEventRepository implements IEventRepository {
 
   async delete(id: string): Promise<void> {
     await this.prisma.event.delete({ where: { id } });
+  }
+
+  private async findPaginated(
+    where: Prisma.EventWhereInput,
+    page: number,
+    limit: number,
+  ): Promise<EventPageData> {
+    const skip = (page - 1) * limit;
+    const [items, total] = await Promise.all([
+      this.prisma.event.findMany({
+        where,
+        orderBy: { dateTime: 'asc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.event.count({ where }),
+    ]);
+    return { items, total };
   }
 }
