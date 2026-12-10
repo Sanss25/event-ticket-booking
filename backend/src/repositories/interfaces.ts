@@ -1,5 +1,6 @@
 export type UserRole = 'USER' | 'ADMIN';
 export type EventCategory = 'concert' | 'conference' | 'sports' | 'theatre';
+export type BookingStatus = 'CONFIRMED' | 'CANCELLED';
 
 export interface UserRecord {
   id: string;
@@ -73,4 +74,38 @@ export interface IEventRepository {
   search(filters: EventSearchFilters): Promise<EventPageData>;
   update(id: string, data: UpdateEventInput): Promise<EventRecord>;
   delete(id: string): Promise<void>;
+  addSeats(id: string, seats: number): Promise<EventRecord>;
+}
+
+export interface BookingRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  totalPriceMinor: number;
+  bookedAt: Date;
+  status: string;
+}
+
+export interface BookingWithEventRecord extends BookingRecord {
+  event: EventRecord;
+}
+
+export interface CreateBookingAtomicParams {
+  userId: string;
+  eventId: string;
+  tickets: number;
+  now: Date;
+}
+
+export interface CancelBookingAtomicParams {
+  userId: string;
+  bookingId: string;
+  now: Date;
+}
+
+export interface IBookingRepository {
+  createBookingAtomic(params: CreateBookingAtomicParams): Promise<BookingWithEventRecord>;
+  findByUserId(userId: string): Promise<BookingWithEventRecord[]>;
+  cancelBookingAtomic(params: CancelBookingAtomicParams): Promise<BookingWithEventRecord>;
 }

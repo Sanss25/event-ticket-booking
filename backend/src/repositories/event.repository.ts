@@ -70,6 +70,13 @@ export class PrismaEventRepository implements IEventRepository {
     await this.prisma.event.delete({ where: { id } });
   }
 
+  async addSeats(id: string, seats: number): Promise<EventRecord> {
+    return this.prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: seats } },
+    });
+  }
+
   private async findPaginated(
     where: Prisma.EventWhereInput,
     page: number,
