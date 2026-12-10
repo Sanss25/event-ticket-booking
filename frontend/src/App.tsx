@@ -140,6 +140,15 @@ function useAuthorizedRequest() {
   }, [logout, token]);
 }
 
+async function ensureApiSuccess(response: Response): Promise<void> {
+  if (!response.ok) throw new Error(await readApiError(response));
+}
+
+async function readApiData<T>(response: Response): Promise<T> {
+  await ensureApiSuccess(response);
+  return (await response.json()) as T;
+}
+
 function Header() {
   const { user, logout } = useAuth();
   return <header className="border-b border-slate-800 px-6 py-4"><div className="mx-auto flex max-w-6xl items-center justify-between"><Link to="/" className="text-2xl font-bold">StagePass</Link><nav className="flex items-center gap-4"><Link to="/bookings" className="text-indigo-200">My Bookings</Link><span>{user?.name}</span><button onClick={logout} className="rounded-lg border border-slate-700 px-3 py-2">Log Out</button></nav></div></header>;
@@ -195,8 +204,7 @@ function EventsDashboard() {
       const suffix = search ? `/events/search?${query?.toString() ?? ''}` : '/events?page=1&limit=9';
       const response = await request(suffix);
       if (response.status === 401) return;
-      if (!response.ok) throw new Error(await readApiError(response));
-      const result = (await response.json()) as EventsResponse;
+      const result = await readApiData<EventsResponse>(response);
       setEvents(result.items);
     } catch (loadError) { setError(loadError instanceof Error ? loadError.message : 'Unable to load events'); }
     finally { setLoading(false); }
@@ -229,8 +237,7 @@ function EventsDashboard() {
     try {
       const response = await request(`/events/${eventItem.id}/book`, { method: 'POST', body: JSON.stringify({ tickets }) });
       if (response.status === 401) return;
-      if (!response.ok) throw new Error(await readApiError(response));
-      const booking = (await response.json()) as BookingItem;
+      const booking = await readApiData<BookingItem>(response);
       setBookingMessage(`Booking confirmed: ${booking.tickets} tickets for ${booking.event.name}`);
       setEvents((current) => current.map((item) => item.id === eventItem.id ? { ...item, seatsAvailable: Math.max(0, item.seatsAvailable - booking.tickets) } : item));
     } catch (bookingRequestError) { setBookingError(bookingRequestError instanceof Error ? bookingRequestError.message : 'Unable to book tickets'); }
@@ -249,8 +256,7 @@ function EventsDashboard() {
     try {
       const response = await request(editingEvent ? `/events/${editingEvent.id}/` : '/events', { method: editingEvent ? 'PUT' : 'POST', body: JSON.stringify(body) });
       if (response.status === 401) return;
-      if (!response.ok) throw new Error(await readApiError(response));
-      const savedEvent = (await response.json()) as EventItem;
+      const savedEvent = await readApiData<EventItem>(response);
       if (editingEvent) {
         setEvents((current) => current.map((item) => item.id === savedEvent.id ? savedEvent : item));
         setAdminMessage('Event updated'); setEditingEvent(null);
@@ -265,7 +271,7 @@ function EventsDashboard() {
     try {
       const response = await request(`/events/${eventItem.id}`, { method: 'DELETE' });
       if (response.status === 401) return;
-      if (!response.ok) throw new Error(await readApiError(response));
+      await ensureApiSuccess(response);
       setEvents((current) => current.filter((item) => item.id !== eventItem.id)); setAdminMessage('Event deleted');
     } catch (deleteError) { setAdminError(deleteError instanceof Error ? deleteError.message : 'Unable to delete event'); }
   }
@@ -275,8 +281,7 @@ function EventsDashboard() {
     try {
       const response = await request(`/events/${eventItem.id}/add-seats`, { method: 'POST', body: JSON.stringify({ seats: Number(seatsToAdd[eventItem.id]) }) });
       if (response.status === 401) return;
-      if (!response.ok) throw new Error(await readApiError(response));
-      const updated = (await response.json()) as EventItem;
+      const updated = await readApiData<EventItem>(response);
       setEvents((current) => current.map((item) => item.id === updated.id ? updated : item));
       setSeatsToAdd((current) => ({ ...current, [eventItem.id]: '' })); setAdminMessage('Seats added');
     } catch (seatError) { setAdminError(seatError instanceof Error ? seatError.message : 'Unable to add seats'); }
@@ -311,8 +316,7 @@ function MyBookingsPage() {
     try {
       const response = await request('/bookings/me');
       if (response.status === 401) return;
-      if (!response.ok) throw new Error(await readApiError(response));
-      setBookings((await response.json()) as BookingItem[]);
+      setBookings(await readApiData<BookingItem[]>(response));
     } catch (loadError) { setError(loadError instanceof Error ? loadError.message : 'Unable to load bookings'); }
     finally { setLoading(false); }
   }, [request]);
@@ -324,8 +328,7 @@ function MyBookingsPage() {
     try {
       const response = await request(`/bookings/${booking.id}/cancel`, { method: 'POST' });
       if (response.status === 401) return;
-      if (!response.ok) throw new Error(await readApiError(response));
-      const cancelled = (await response.json()) as BookingItem;
+      const cancelled = await readApiData<BookingItem>(response);
       setBookings((current) => current.map((item) => item.id === cancelled.id ? cancelled : item));
     } catch (cancelRequestError) { setCancelError(cancelRequestError instanceof Error ? cancelRequestError.message : 'Unable to cancel booking'); }
     finally { setCancelBusy(null); }
