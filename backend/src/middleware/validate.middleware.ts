@@ -15,3 +15,18 @@ export function validateBody(schema: ZodTypeAny) {
     next();
   };
 }
+
+/**
+ * Validates req.query using the provided Zod schema and stores parsed query in res.locals.query.
+ */
+export function validateQuery(schema: ZodTypeAny) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const parsed = schema.safeParse(req.query);
+    if (!parsed.success) {
+      next(parsed.error);
+      return;
+    }
+    res.locals.query = parsed.data;
+    next();
+  };
+}

@@ -3,10 +3,15 @@ import cors from 'cors';
 import express, { Application } from 'express';
 import { loadEnv } from './config/env';
 import { AuthController } from './controllers/auth.controller';
+import { EventController } from './controllers/event.controller';
+import { createAuthMiddleware } from './middleware/auth.middleware';
 import { errorMiddleware } from './middleware/error.middleware';
+import { PrismaEventRepository } from './repositories/event.repository';
 import { PrismaUserRepository } from './repositories/user.repository';
 import { createAuthRouter } from './routes/auth.routes';
+import { createEventRouter } from './routes/event.routes';
 import { AuthService } from './services/auth.service';
+import { EventService } from './services/event.service';
 
 /**
  * Builds and configures the Express application instance with wired dependencies.
@@ -19,9 +24,15 @@ export function createApp(prismaClient?: PrismaClient): Application {
       datasources: { db: { url: env.databaseUrl } },
     });
 
+  const authMiddleware = createAuthMiddleware(env.jwtSecret);
+
   const userRepo = new PrismaUserRepository(prisma);
   const authService = new AuthService(userRepo, env.jwtSecret, env.jwtExpiresIn);
   const authController = new AuthController(authService);
+
+  const eventRepo = new PrismaEventRepository(prisma);
+  const eventService = new EventService(eventRepo);
+  const eventController = new EventController(eventService);
 
   const app = express();
 
@@ -33,6 +44,7 @@ export function createApp(prismaClient?: PrismaClient): Application {
   });
 
   app.use('/api/auth', createAuthRouter(authController));
+  app.use('/api/events', createEventRouter(eventController, authMiddleware));
 
   app.use(errorMiddleware);
   return app;
