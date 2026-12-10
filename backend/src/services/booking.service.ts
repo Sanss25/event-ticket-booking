@@ -6,6 +6,12 @@ import {
   IEventRepository,
 } from '../repositories/interfaces';
 
+function assertPositiveInteger(value: number, fieldName: string): void {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new BadRequestError(`${fieldName} must be a positive integer`);
+  }
+}
+
 export class BookingService {
   constructor(
     private readonly bookingRepo: IBookingRepository,
@@ -18,9 +24,7 @@ export class BookingService {
     eventId: string,
     tickets: number,
   ): Promise<BookingWithEventRecord> {
-    if (!Number.isInteger(tickets) || tickets < 1) {
-      throw new BadRequestError('tickets must be a positive integer');
-    }
+    assertPositiveInteger(tickets, 'tickets');
 
     return this.bookingRepo.createBookingAtomic({
       userId,
@@ -43,9 +47,7 @@ export class BookingService {
   }
 
   async addSeats(eventId: string, seats: number): Promise<EventRecord> {
-    if (!Number.isInteger(seats) || seats < 1) {
-      throw new BadRequestError('seats must be a positive integer');
-    }
+    assertPositiveInteger(seats, 'seats');
 
     const existing = await this.eventRepo.findById(eventId);
     if (!existing) {
