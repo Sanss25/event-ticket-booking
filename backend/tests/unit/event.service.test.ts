@@ -11,6 +11,7 @@ function makeMockEventRepo(): jest.Mocked<IEventRepository> {
     search: jest.fn(),
     update: jest.fn(),
     delete: jest.fn(),
+    addSeats: jest.fn(),
   };
 }
 
