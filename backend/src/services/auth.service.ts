@@ -19,6 +19,20 @@ export interface AuthResult {
 
 const BCRYPT_SALT_ROUNDS = 10;
 
+function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function toPublicUser(user: UserRecord): PublicUser {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    createdAt: user.createdAt,
+  };
+}
+
 export class AuthService {
   constructor(
     private readonly userRepo: IUserRepository,
@@ -27,7 +41,7 @@ export class AuthService {
   ) {}
 
   async register(input: RegisterDto): Promise<AuthResult> {
-    const email = input.email.trim().toLowerCase();
+    const email = normalizeEmail(input.email);
     const existing = await this.userRepo.findByEmail(email);
     if (existing) {
       throw new ConflictError('An account with this email already exists');
@@ -46,7 +60,7 @@ export class AuthService {
   }
 
   async login(input: LoginDto): Promise<AuthResult> {
-    const email = input.email.trim().toLowerCase();
+    const email = normalizeEmail(input.email);
     const user = await this.userRepo.findByEmail(email);
     if (!user) {
       throw new UnauthorizedError('Invalid email or password');
@@ -68,13 +82,7 @@ export class AuthService {
     const token = jwt.sign({ role: user.role }, this.jwtSecret, options);
     return {
       token,
-      user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        createdAt: user.createdAt,
-      },
+      user: toPublicUser(user),
     };
   }
 }
