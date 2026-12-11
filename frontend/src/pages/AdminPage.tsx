@@ -13,6 +13,14 @@ import { formatInr } from '../utils/formatCurrency';
 
 const blankEventForm: EventForm = { eventCode: '', name: '', venue: '', category: 'concert', dateTime: '', ticketPrice: '', seatsAvailable: '' };
 
+function newEventForm(): EventForm {
+  const tomorrowAtSix = new Date();
+  tomorrowAtSix.setDate(tomorrowAtSix.getDate() + 1);
+  tomorrowAtSix.setHours(18, 0, 0, 0);
+  const localDateTime = new Date(tomorrowAtSix.getTime() - tomorrowAtSix.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  return { ...blankEventForm, dateTime: localDateTime };
+}
+
 function formFromEvent(event: EventItem): EventForm {
   const date = new Date(event.dateTime);
   const localDateTime = new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
@@ -60,7 +68,7 @@ export function AdminPage() {
 
   function openCreateForm() {
     setEditingEvent(null);
-    setEventForm(blankEventForm);
+    setEventForm(newEventForm());
     setAdminError('');
     setEventFormOpen(true);
   }

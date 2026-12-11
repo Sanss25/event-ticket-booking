@@ -78,6 +78,7 @@ describe('event form date and time', () => {
     const user = userEvent.setup();
     await openCreateForm(user);
     await fillEventFieldsExceptDate(user);
+    await user.clear(screen.getByLabelText(/date and time/i));
     await user.click(screen.getByRole('button', { name: /save event/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/date and time/i);
@@ -89,7 +90,9 @@ describe('event form date and time', () => {
     const user = userEvent.setup();
     await openCreateForm(user);
     await fillEventFieldsExceptDate(user);
-    await user.type(screen.getByLabelText(/date and time/i), '2020-01-01T18:00');
+    const dateTimeField = screen.getByLabelText(/date and time/i);
+    await user.clear(dateTimeField);
+    await user.type(dateTimeField, '2020-01-01T18:00');
     await user.click(screen.getByRole('button', { name: /save event/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/future date and time/i);

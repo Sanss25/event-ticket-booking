@@ -95,7 +95,9 @@ describe('Admin event management', () => {
     await user.type(screen.getByLabelText(/^name$/i), 'Summer Finale');
     await user.type(screen.getByLabelText(/venue/i), 'Central Arena');
     await user.selectOptions(screen.getByLabelText(/category/i), 'concert');
-    await user.type(screen.getByLabelText(/date and time/i), '2030-08-20T19:30');
+    const dateTimeField = screen.getByLabelText(/date and time/i);
+    await user.clear(dateTimeField);
+    await user.type(dateTimeField, '2030-08-20T19:30');
     await user.type(screen.getByLabelText(/ticket price/i), '75');
     await user.type(screen.getByLabelText(/available seats/i), '500');
     await user.click(screen.getByRole('button', { name: /save event/i }));
@@ -133,7 +135,9 @@ describe('Admin event management', () => {
     await user.type(screen.getByLabelText(/^name$/i), 'Duplicate Event');
     await user.type(screen.getByLabelText(/venue/i), 'Central Arena');
     await user.selectOptions(screen.getByLabelText(/category/i), 'concert');
-    await user.type(screen.getByLabelText(/date and time/i), '2030-08-20T19:30');
+    const dateTimeField = screen.getByLabelText(/date and time/i);
+    await user.clear(dateTimeField);
+    await user.type(dateTimeField, '2030-08-20T19:30');
     await user.type(screen.getByLabelText(/ticket price/i), '20');
     await user.type(screen.getByLabelText(/available seats/i), '10');
     await user.click(screen.getByRole('button', { name: /save event/i }));
