@@ -1,35 +1,44 @@
-# StagePass — Event Ticket Booking System
+# StagePass - Event Ticket Booking System
 
-StagePass is a full-stack event discovery and ticket booking application. Users can create an account, browse and filter upcoming events, book tickets, and manage their booking history. Administrators can create, edit, and delete events and increase event seat capacity.
+StagePass is a full-stack event discovery and ticket booking application. Users can search upcoming events, reserve tickets, and manage their bookings. Administrators can manage the event catalogue and venue capacity through a protected interface.
 
 ## Features
 
-- JWT-based registration and login. Public registration always creates a `USER` account.
-- Authenticated upcoming-event listing and search by name, venue, category, date range, and price range.
-- Paginated event results and prices represented in integer minor currency units by the API.
-- Ticket booking with server-side seat availability and past-event checks.
-- Booking history, owner-authorized cancellation, and seat restoration on cancellation.
-- Admin-only event creation, editing, deletion, and adding seats.
-- Responsive event discovery with category chips, advanced filters, availability meters, and a booking modal with live ticket totals.
-- Ticket-style booking history and cancellation confirmation; admin event management in a dedicated table view.
-- Loading skeletons, friendly empty/error states, toast feedback, and an adaptive navigation menu.
+### Attendees
 
-## Architecture and technology
+- Register as a user, sign in, and keep an authenticated session.
+- Discover upcoming concerts, conferences, sports, and theatre events.
+- Search by event name, venue, category, date range, and price range, with paginated results.
+- Choose a ticket quantity, see the total before booking, and receive availability feedback.
+- View booking history and cancel eligible bookings with confirmation.
 
-The project is organized as a small monorepo:
+### Administrators
 
-- `backend/` — TypeScript, Express, Zod request validation, JWT authentication, bcrypt password hashing, and Prisma persistence with SQLite.
-- `frontend/` — React, TypeScript, Vite, React Router, and Tailwind CSS.
-- Backend tests use Jest and Supertest; frontend tests use Vitest and React Testing Library.
+- Create, edit, and delete events.
+- Add seats to an event and review current availability.
+- Use admin controls protected by the backend role authorization.
 
-The backend follows route/controller/service/repository layers. Prisma owns persistence and transactional booking operations; the browser calls the `/api` routes and stores its session token and public user data in `sessionStorage`.
+The responsive interface includes category-filtered event cards, advanced search controls, booking dialogs, ticket-style booking history, loading and empty states, and visible error and success feedback.
+
+## Technology and architecture
+
+This repository contains separate frontend and backend npm projects:
+
+- **Frontend:** React, TypeScript, Vite, React Router, and Tailwind CSS.
+- **Backend:** Node.js, TypeScript, Express, Zod validation, JWT authentication, and bcrypt password hashing.
+- **Persistence:** Prisma ORM with SQLite; booking operations use database transactions.
+- **Tests:** Vitest and React Testing Library on the frontend; Jest and Supertest on the backend.
+
+The backend uses route, controller, service, and repository layers. The frontend calls the backend under `/api`; its API base is configurable with `VITE_API_URL`.
 
 ## Requirements
 
-- Node.js and npm (use a current Node.js LTS release).
-- No separate database server is required for the default SQLite configuration.
+- Node.js and npm.
+- No separate database service is needed for the default SQLite setup.
 
-## Backend setup
+## Setup
+
+### Backend
 
 From the repository root:
 
@@ -38,9 +47,9 @@ cd backend
 npm install
 ```
 
-Copy `backend/.env.example` to `backend/.env`. Replace `JWT_SECRET` with a private random value and set a non-placeholder `ADMIN_PASSWORD` before starting the application or seeding the admin account. Set `DEMO_USER_PASSWORD` if you plan to load the demo data. The defaults use port `4000`, SQLite, and frontend origin `http://localhost:5173`.
+Copy `.env.example` to `.env`. Set a private, randomly generated `JWT_SECRET` and a local `ADMIN_PASSWORD` before seeding. Keep `.env` out of version control; do not use example placeholders as credentials.
 
-Then generate the Prisma client, apply the checked-in migration, seed the administrator, and start the API:
+Generate the Prisma client, apply the checked-in migration, seed an administrator, and start the API:
 
 ```sh
 npm run prisma:generate
@@ -49,54 +58,52 @@ npm run seed
 npm run dev
 ```
 
-The API health check is available at `GET http://localhost:4000/api/health`.
+The API defaults to port `4000`, SQLite at `file:./prisma/dev.db`, and CORS origin `http://localhost:5173`. Its health check is `GET http://localhost:4000/api/health`.
 
-To populate the database with 12 upcoming sample events and a demo user, configure `DEMO_USER_PASSWORD` (at least six characters) and run:
+To load the 12 fixed-code demo events and a demo `USER`, set `DEMO_USER_PASSWORD` in `backend/.env` (at least six characters) and run:
 
 ```sh
 npm run seed:demo
 ```
 
-The demo user email is `demo.user@stagepass.local`; its password is the value configured in `DEMO_USER_PASSWORD`. The demo seed can be rerun safely and updates the fixed event codes instead of duplicating them.
+This seed can be rerun without duplicating its events. Never commit the local database or `.env` file.
 
-## Frontend setup
+### Frontend
 
-In a second terminal, from the repository root:
+In another terminal, from the repository root:
 
 ```sh
 cd frontend
 npm install
 ```
 
-Copy `frontend/.env.example` to `frontend/.env` and set `VITE_API_URL` to the backend API base URL (by default, `http://localhost:4000/api`). Start the Vite development server:
+Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend API base URL. The local default is `http://localhost:4000/api`; make sure the backend `CORS_ORIGIN` matches the frontend origin. Start Vite with:
 
 ```sh
 npm run dev
 ```
 
-Open the local URL printed by Vite, normally `http://localhost:5173`. The backend `CORS_ORIGIN` must match the frontend origin.
+Open the local address printed by Vite, normally `http://localhost:5173`.
 
-## Environment variables
+### Environment variables
 
-| Variable | Used by | Purpose | Default in the checked-in example |
-| --- | --- | --- | --- |
-| `PORT` | Backend | Express listen port | `4000` |
-| `NODE_ENV` | Backend | Runtime environment label | `development` |
-| `DATABASE_URL` | Backend / Prisma | SQLite connection string | `file:./prisma/dev.db` |
-| `JWT_SECRET` | Backend | Signs and verifies bearer tokens; set a private value | `replace-with-your-jwt-secret` |
-| `JWT_EXPIRES_IN` | Backend | JWT expiration duration | `1h` |
-| `CORS_ORIGIN` | Backend | Allowed browser origin | `http://localhost:5173` |
-| `ADMIN_NAME` | Seed script | Seeded administrator name | `System Admin` |
-| `ADMIN_EMAIL` | Seed script | Seeded administrator email | `admin@example.com` |
-| `ADMIN_PASSWORD` | Seed script | Password used to create/update the seeded administrator; required | `replace-with-admin-password` |
-| `DEMO_USER_PASSWORD` | Demo seed script | Password for the seeded USER account; at least 6 characters | `replace-with-demo-user-password` |
-| `VITE_API_URL` | Frontend | API base URL used by the browser client | `http://localhost:4000/api` |
+| Variable | Project | Purpose |
+| --- | --- | --- |
+| `PORT` | Backend | Express listening port (default `4000`) |
+| `NODE_ENV` | Backend | Runtime environment label (default `development`) |
+| `DATABASE_URL` | Backend | Prisma SQLite connection URL (default `file:./prisma/dev.db`) |
+| `JWT_SECRET` | Backend | Secret used to sign and verify tokens; configure a private value |
+| `JWT_EXPIRES_IN` | Backend | Token lifetime (default `1h`) |
+| `CORS_ORIGIN` | Backend | Allowed frontend origin (default `http://localhost:5173`) |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Backend seed | Local administrator account values |
+| `DEMO_USER_PASSWORD` | Demo seed | Password for the demo user; at least six characters |
+| `VITE_API_URL` | Frontend | Backend API base URL (default `http://localhost:4000/api`) |
 
-The `.env.example` files contain placeholders only. Do not use their placeholder secrets for a deployed environment. The backend currently falls back to the literal `dev-fallback-secret` when `JWT_SECRET` is missing, so always configure a private random value; that development fallback is not suitable for deployment. The seed command deliberately stops if `ADMIN_PASSWORD` is empty.
+The backend has a development fallback if `JWT_SECRET` is missing. Always set a private secret in local and deployed environments. The checked-in `.env.example` files are templates, not safe production credentials.
 
-## Database migrations and seed
+## Database migrations and seeds
 
-The Prisma schema is `backend/prisma/schema.prisma`; the initial migration is checked in under `backend/prisma/migrations/`. From `backend/`:
+The Prisma schema is `backend/prisma/schema.prisma`; migrations are stored in `backend/prisma/migrations/`. From `backend/`:
 
 ```sh
 npm run prisma:generate
@@ -104,80 +111,84 @@ npm run prisma:migrate
 npm run seed
 ```
 
-`prisma:migrate` runs `prisma migrate dev` and creates/applies local development migrations. `npm run seed` upserts the configured administrator and assigns the `ADMIN` role. `npm run seed:demo` upserts the 12 fixed-code sample events and the `demo.user@stagepass.local` USER account. Keep the SQLite database local; database files are ignored by Git.
+`npm run seed` creates or updates the configured administrator. `npm run seed:demo` upserts 12 upcoming events across the four categories and a demo `USER`. SQLite database files are local development data and should remain untracked.
 
-## API endpoints
+## API reference
 
-All endpoints are rooted at `/api`. Except for health, registration, and login, endpoints require `Authorization: Bearer <token>`. Event read/search and booking routes require authentication; event administration and seat addition also require the `ADMIN` role. API errors use a JSON object with an `error` message (validation errors may include `details`).
+All routes use the `/api` prefix. Health, registration, and login are public. Event reads/search, booking, cancellation, and booking history require a bearer token. Event creation, editing, deletion, and adding seats require the `ADMIN` role. Registration always assigns the `USER` role.
 
-| Method and path | Access | Request | Success response |
+| Method and path | Access | Body or query | Success |
 | --- | --- | --- | --- |
-| `GET /health` | Public | — | `200 { "status": "ok" }` |
-| `POST /auth/register` | Public | `{ name, email, password }` | `201 { token, user }`; new user role is `USER` |
+| `GET /health` | Public | - | `200 { "status": "ok" }` |
+| `POST /auth/register` | Public | `{ name, email, password }` | `201 { token, user }` |
 | `POST /auth/login` | Public | `{ email, password }` | `200 { token, user }` |
-| `GET /events?page=1&limit=10` | Authenticated | Optional pagination query | `200 { items, total, page, limit, totalPages }` |
-| `GET /events/search` | Authenticated | Optional filters below plus pagination | `200 { items, total, page, limit, totalPages }` |
-| `POST /events` | `ADMIN` | Full event object below | `201` event object |
-| `PUT /events/:id` | `ADMIN` | Non-empty partial event object | `200` updated event object |
-| `DELETE /events/:id` | `ADMIN` | — | `200 { "message": "Event deleted" }` |
-| `POST /events/:id/book` | Authenticated | `{ tickets }` (positive integer) | `201` booking object with its event |
-| `POST /bookings/:id/cancel` | Authenticated owner | — | `200` updated booking object |
-| `GET /bookings/me` | Authenticated | — | `200` array of the current user's booking objects with event details |
-| `POST /events/:id/add-seats` | `ADMIN` | `{ seats }` (positive integer) | `200` updated event object |
+| `GET /events?page=1&limit=10` | Authenticated | Pagination | `200 { items, total, page, limit, totalPages }` |
+| `GET /events/search` | Authenticated | Filters and pagination below | `200 { items, total, page, limit, totalPages }` |
+| `POST /events` | Admin | Full event object | `201` event object |
+| `PUT /events/:id` | Admin | Non-empty partial event object | `200` updated event object |
+| `DELETE /events/:id` | Admin | - | `200 { "message": "Event deleted" }` |
+| `POST /events/:id/book` | Authenticated | `{ tickets }` (positive integer) | `201` booking object with event |
+| `GET /bookings/me` | Authenticated | - | `200` array of the current user's bookings |
+| `POST /bookings/:id/cancel` | Authenticated owner | - | `200` cancelled booking object |
+| `POST /events/:id/add-seats` | Admin | `{ seats }` (positive integer) | `200` updated event object |
 
-The `user` in an auth response has `id`, `name`, `email`, `role`, and `createdAt`; it does not contain a password or password hash. Invalid request bodies or query parameters return `400`. Missing, invalid, or expired credentials return `401`; insufficient role or booking ownership returns `403`; missing resources return `404`; duplicate resources and booking conflicts return `409`. Unexpected server errors return `500`.
+Search accepts `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice`, `page`, and `limit`. Price values are integer minor currency units. Dates must be parseable ISO date/time strings. Pagination defaults to page `1`, limit `10`; the maximum limit is `100`. Without date bounds the search returns upcoming events; supplied date bounds define the requested range.
 
-An event object contains `id`, `eventCode`, `name`, `venue`, `category`, `dateTime`, `ticketPriceMinor`, and `seatsAvailable` (plus persistence timestamps). Event creation requires:
+An event contains `id`, `eventCode`, `name`, `venue`, `category`, `dateTime`, `ticketPriceMinor`, and `seatsAvailable` (plus timestamps). Categories are `concert`, `conference`, `sports`, and `theatre`. A booking contains `id`, `userId`, `eventId`, `tickets`, `totalPriceMinor`, `bookedAt`, `status`, and its event. Prices are represented in integer minor units throughout the API.
 
-```json
-{
-  "eventCode": "JAZZ-2030",
-  "name": "Summer Jazz Festival",
-  "venue": "City Pavilion",
-  "category": "concert",
-  "dateTime": "2030-08-15T19:00:00.000Z",
-  "ticketPriceMinor": 4999,
-  "seatsAvailable": 50
-}
-```
-
-Categories are `concert`, `conference`, `sports`, and `theatre`. Prices in API requests and responses use integer minor units (for example, `4999` represents 49.99 in the UI's currency display).
-
-`GET /events/search` accepts `name`, `venue`, `category`, `dateFrom`, `dateTo`, `minPrice`, `maxPrice`, `page`, and `limit`. Price filters are integer minor units; dates must be parseable ISO date/time strings. With neither date bound supplied, search defaults to upcoming events. When a date bound is supplied, the provided range is honored. Pagination defaults to page 1 and limit 10; limit must be between 1 and 100.
-
-A booking response includes `id`, `userId`, `eventId`, `tickets`, `totalPriceMinor`, `bookedAt`, `status`, and `event`. Insufficient seats and booking a past event return `409`; cancellation is limited to the booking owner and is rejected for started events or previously cancelled bookings.
-
-## Tests, coverage, and builds
-
-Results below were measured from the repository on **2026-12-11**. Coverage percentages are statement coverage unless otherwise specified.
-
-| Area | Test result | Coverage | Build |
-| --- | --- | --- | --- |
-| Backend | 9 suites passed; 78 tests passed; 0 failed | 94.11% statements; 95.03% lines | `npm run build` passed (`tsc`) |
-| Frontend | 5 test files passed; 38 tests passed; 0 failed | 94.20% statements across reported files; `frontend/src` 71.73%, components 100%, pages 98.09% | `npm run build` passed (`tsc -b && vite build`) |
-
-Run backend verification from `backend/`:
-
-```sh
-npm test
-npm run test:coverage
-npm run build
-```
-
-Run frontend verification from `frontend/`:
-
-```sh
-npm test
-npm run test:coverage
-npm run build
-```
-
-The production TypeScript build excludes `src/__tests__`; Vitest runs those files separately. Coverage output includes frontend config, entrypoint, and type-only files, which are not directly executed by component tests.
+Request validation errors return `400`. Missing, invalid, or expired tokens return `401`; insufficient role or booking ownership returns `403`; missing resources return `404`; conflicts such as duplicate event codes or unavailable seats return `409`. Errors use a JSON `{ "error": "..." }` response, with validation details where applicable.
 
 ## Screenshots
 
-No real application screenshots are currently included in the repository.
+The following images are the application screenshots present in `screenshots/`:
+
+### Event discovery
+
+![Discovery dashboard with hero and search controls](<screenshots/Screenshot 2026-12-11 203145.png>)
+
+### Event cards and booking
+
+![Responsive event card grid](<screenshots/Screenshot 2026-12-11 203452.png>)
+
+![Ticket quantity and booking total dialog](<screenshots/Screenshot 2026-12-11 203538.png>)
+
+### Booking history
+
+![My Bookings page with a confirmed ticket](<screenshots/Screenshot 2026-12-11 203629.png>)
+
+![Event discovery page with filters and event cards](<screenshots/Screenshot 2026-12-11 203701.png>)
+
+## Tests and builds
+
+Verified on **2026-12-11**:
+
+| Project | Tests | Build |
+| --- | --- | --- |
+| Backend | 9 suites passed; 78 tests passed | `npm run build` passed (`tsc`) |
+| Frontend | 6 test files passed; 41 tests passed | `npm run build` passed (`tsc -b && vite build`) |
+
+Run backend checks from `backend/`:
+
+```sh
+npm test
+npm run build
+```
+
+Run frontend checks from `frontend/`:
+
+```sh
+npm test
+npm run build
+```
+
+The frontend uses Vitest; the backend uses Jest. These results are test and build outcomes, not coverage measurements.
+
+## Test-driven workflow
+
+Git history records test-first RED commits followed by implementation GREEN commits and separate refactoring. For example, `0e5cf72` adds dashboard, booking, and filter tests before `3c22bd3` implements the experience; `e4df790` then extracts shared currency formatting. The date/time improvement follows the same sequence: `857368d` adds the regression tests before `29202e8` implements the default and inline validation.
 
 ## My AI Usage
 
-I used OpenAI Codex to help inspect the existing implementation and API contracts, plan and review frontend work, improve responsive layouts, draft this documentation, and run the project checks. Earlier project commits also record Antigravity (Gemini 4 Hydrogen) as a co-author. AI assistance did not replace review of the backend contracts or execution of the test and build commands; the results above are from those actual runs. I reviewed the generated changes and remain responsible for the code and for validating it in the intended deployment environment.
+Project records and commit history document assistance from Antigravity (Gemini 4 Hydrogen), OpenAI Codex, and ChatGPT. Antigravity appears in co-author trailers; the history also records Codex assessment-session and ChatGPT conversation references. In this documented workflow, AI assistance supported implementation planning, code changes, debugging, test design and execution, review, and README drafting. The human directed the milestone scope, reviewed and approved changes, and remains responsible for the project and the claims in this document.
+
+I found no project record substantiating Claude usage, so I have not attributed work to Claude.
