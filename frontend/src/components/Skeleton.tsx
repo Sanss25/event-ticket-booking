@@ -1,3 +1,3 @@
 export function Skeleton({ label }: { label: string }) {
-  return <p role="status" className="animate-pulse text-slate-300">{label}</p>;
+  return <section role="status" aria-label={label} className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"><span className="sr-only">{label}</span>{[0, 1, 2].map((item) => <div key={item} aria-hidden="true" className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900"><div className="h-28 animate-pulse bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800" /><div className="space-y-3 p-5"><div className="h-5 w-3/4 animate-pulse rounded bg-slate-800" /><div className="h-4 w-1/2 animate-pulse rounded bg-slate-800" /><div className="mt-5 h-7 w-1/3 animate-pulse rounded bg-slate-800" /><div className="h-2 animate-pulse rounded-full bg-slate-800" /></div></div>)}</section>;
 }

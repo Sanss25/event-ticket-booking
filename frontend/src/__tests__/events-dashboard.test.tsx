@@ -98,7 +98,7 @@ describe('Upcoming Events Dashboard', () => {
 
     expect(await screen.findByText('Neon Horizon Live')).toBeInTheDocument();
     expect(screen.getByText('Grand Arena')).toBeInTheDocument();
-    expect(screen.getByText('$45.00')).toBeInTheDocument();
+    expect(screen.getByText('₹45.00')).toBeInTheDocument();
     expect(screen.getByText(/120 seats left/i)).toBeInTheDocument();
     expect(screen.getByText('Hamlet Modern')).toBeInTheDocument();
     expect(screen.getByText(/sold out/i)).toBeInTheDocument();

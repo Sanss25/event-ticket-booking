@@ -67,6 +67,7 @@ describe('event page booking and filter interactions', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveTextContent('₹12.50');
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/book'))).toBe(false);
     const decrement = screen.getByRole('button', { name: /decrease tickets/i });
     const increment = screen.getByRole('button', { name: /increase tickets/i });
     expect(decrement).toBeDisabled();
@@ -75,6 +76,7 @@ describe('event page booking and filter interactions', () => {
     await user.click(increment);
     expect(dialog).toHaveTextContent('₹37.50');
     expect(increment).toBeDisabled();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/book'))).toBe(false);
   });
 
   it('disables booking for sold-out and already-started events', async () => {
@@ -84,8 +86,12 @@ describe('event page booking and filter interactions', () => {
     renderAt();
 
     expect(await screen.findByText('Sold Out Show')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /book tickets for sold out show/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /book tickets for yesterday’s show/i })).toBeDisabled();
+    const soldOutButton = screen.getByRole('button', { name: /book tickets for sold out show/i });
+    const startedButton = screen.getByRole('button', { name: /book tickets for yesterday’s show/i });
+    expect(soldOutButton).toBeDisabled();
+    expect(soldOutButton).toHaveAttribute('title', 'This event is sold out');
+    expect(startedButton).toBeDisabled();
+    expect(startedButton).toHaveAttribute('title', 'This event has already started');
   });
 
   it('filters by clicking a category chip and shows a clear-filters control', async () => {

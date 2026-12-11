@@ -36,9 +36,9 @@ function seedSession(role: 'USER' | 'ADMIN') {
   );
 }
 
-function renderDashboard() {
+function renderDashboard(path = '/admin') {
   return render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={[path]}>
       <AuthProvider>
         <AppRoutes />
       </AuthProvider>
@@ -53,7 +53,7 @@ function eventsResponse(items = [sampleEvent]) {
 function mockEventsAndMutation(mutationResponse: Response) {
   const fetchMock = vi.fn((input: RequestInfo | URL): Promise<Response> => {
     const url = String(input);
-    if (url.endsWith('/events?page=1&limit=9')) return Promise.resolve(eventsResponse());
+    if (url.includes('/events?page=1&limit=')) return Promise.resolve(eventsResponse());
     if (url.endsWith('/events')) return Promise.resolve(mutationResponse);
     if (url.includes('/events/evt-admin-1/')) return Promise.resolve(mutationResponse);
     return Promise.resolve(jsonResponse({ error: 'Unexpected request' }, 404));
@@ -78,10 +78,10 @@ describe('Admin event management', () => {
     renderDashboard();
 
     expect(await screen.findByText('Midnight Rock Live')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /create event/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /new event/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /edit midnight rock live/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /delete midnight rock live/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /add seats/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add seats for midnight rock live/i })).toBeInTheDocument();
   });
 
   it('creates an event with the backend event payload and reports success', async () => {
@@ -90,7 +90,7 @@ describe('Admin event management', () => {
     renderDashboard();
 
     expect(await screen.findByText('Midnight Rock Live')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /create event/i }));
+    await user.click(screen.getByRole('button', { name: /new event/i }));
     await user.type(screen.getByLabelText(/event code/i), 'NEW-2030');
     await user.type(screen.getByLabelText(/^name$/i), 'Summer Finale');
     await user.type(screen.getByLabelText(/venue/i), 'Central Arena');
@@ -128,7 +128,7 @@ describe('Admin event management', () => {
     renderDashboard();
 
     expect(await screen.findByText('Midnight Rock Live')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /create event/i }));
+    await user.click(screen.getByRole('button', { name: /new event/i }));
     await user.type(screen.getByLabelText(/event code/i), 'ROCK-2030');
     await user.type(screen.getByLabelText(/^name$/i), 'Duplicate Event');
     await user.type(screen.getByLabelText(/venue/i), 'Central Arena');
@@ -164,7 +164,7 @@ describe('Admin event management', () => {
   it('deletes an event and removes it after the API confirms deletion', async () => {
     const fetchMock = vi.fn((input: RequestInfo | URL): Promise<Response> => {
       const url = String(input);
-      if (url.endsWith('/events?page=1&limit=9')) return Promise.resolve(eventsResponse());
+      if (url.includes('/events?page=1&limit=')) return Promise.resolve(eventsResponse());
       if (url.endsWith('/events/evt-admin-1')) return Promise.resolve(jsonResponse({ message: 'Event deleted' }));
       return Promise.resolve(jsonResponse({ error: 'Unexpected request' }, 404));
     });
@@ -174,6 +174,7 @@ describe('Admin event management', () => {
 
     expect(await screen.findByText('Midnight Rock Live')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /delete midnight rock live/i }));
+    await user.click(screen.getByRole('button', { name: /confirm delete/i }));
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining('/events/evt-admin-1'),
@@ -190,8 +191,9 @@ describe('Admin event management', () => {
     renderDashboard();
 
     expect(await screen.findByText('Midnight Rock Live')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /add seats for midnight rock live/i }));
     await user.type(screen.getByLabelText(/seats to add/i), '15');
-    await user.click(screen.getByRole('button', { name: /add seats/i }));
+    await user.click(screen.getByRole('button', { name: /^add seats$/i }));
 
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining('/events/evt-admin-1/add-seats'),
@@ -207,10 +209,10 @@ describe('Admin event management', () => {
   it('does not show admin controls or issue mutations for a USER account', async () => {
     seedSession('USER');
     const fetchMock = mockEventsAndMutation(jsonResponse(sampleEvent));
-    renderDashboard();
+    renderDashboard('/');
 
     expect(await screen.findByText('Midnight Rock Live')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /create event/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /new event/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /edit midnight rock live/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /delete midnight rock live/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /add seats/i })).not.toBeInTheDocument();
@@ -223,9 +225,9 @@ describe('Admin event management', () => {
     vi.stubGlobal('fetch', fetchMock);
     renderDashboard();
 
-    expect(screen.getByText(/loading upcoming events/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading events/i)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/events?page=1&limit=9'),
+      expect.stringContaining('/events?page=1&limit=100'),
       expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer admin-test-token' }) }),
     );
     resolveEvents(eventsResponse([]));

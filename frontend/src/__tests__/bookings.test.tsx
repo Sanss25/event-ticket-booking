@@ -95,9 +95,9 @@ describe('Bookings and booking history', () => {
     renderAt('/');
 
     expect(await screen.findByText('Summer Jazz Festival')).toBeInTheDocument();
-    await user.clear(screen.getByLabelText(/ticket quantity/i));
-    await user.type(screen.getByLabelText(/ticket quantity/i), '2');
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
+    await user.click(screen.getByRole('button', { name: /increase tickets/i }));
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledWith(
@@ -121,8 +121,8 @@ describe('Bookings and booking history', () => {
     renderAt('/');
 
     expect(await screen.findByText('Summer Jazz Festival')).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/ticket quantity/i), '51');
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/not enough seats available/i);
   });
@@ -133,8 +133,8 @@ describe('Bookings and booking history', () => {
     renderAt('/');
 
     expect(await screen.findByText('Summer Jazz Festival')).toBeInTheDocument();
-    await user.type(screen.getByLabelText(/ticket quantity/i), '1');
     await user.click(screen.getByRole('button', { name: /book tickets/i }));
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/past events cannot be booked/i);
   });
@@ -166,7 +166,7 @@ describe('Bookings and booking history', () => {
     expect(await screen.findByRole('heading', { name: /my bookings/i })).toBeInTheDocument();
     expect(await screen.findByText('Summer Jazz Festival')).toBeInTheDocument();
     expect(screen.getByText(/2 tickets/i)).toBeInTheDocument();
-    expect(screen.getByText('$99.98')).toBeInTheDocument();
+    expect(screen.getByText('₹99.98')).toBeInTheDocument();
     expect(screen.getByText(/confirmed/i)).toBeInTheDocument();
   });
 
@@ -210,6 +210,8 @@ describe('Bookings and booking history', () => {
 
     expect(await screen.findByText('Summer Jazz Festival')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /cancel booking/i }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/cancel this booking/i);
+    await user.click(screen.getByRole('button', { name: /confirm cancellation/i }));
     expect(await screen.findByText(/cancelled/i)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining('/bookings/bkg-1/cancel'),
@@ -230,6 +232,7 @@ describe('Bookings and booking history', () => {
 
     expect(await screen.findByText('Summer Jazz Festival')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /cancel booking/i }));
+    await user.click(screen.getByRole('button', { name: /confirm cancellation/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/do not have permission/i);
   });
 

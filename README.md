@@ -10,7 +10,9 @@ StagePass is a full-stack event discovery and ticket booking application. Users 
 - Ticket booking with server-side seat availability and past-event checks.
 - Booking history, owner-authorized cancellation, and seat restoration on cancellation.
 - Admin-only event creation, editing, deletion, and adding seats.
-- Responsive React interface with loading, empty, success, validation, and API error states.
+- Responsive event discovery with category chips, advanced filters, availability meters, and a booking modal with live ticket totals.
+- Ticket-style booking history and cancellation confirmation; admin event management in a dedicated table view.
+- Loading skeletons, friendly empty/error states, toast feedback, and an adaptive navigation menu.
 
 ## Architecture and technology
 
@@ -36,7 +38,7 @@ cd backend
 npm install
 ```
 
-Copy `backend/.env.example` to `backend/.env`. Replace `JWT_SECRET` with a private random value and set a non-placeholder `ADMIN_PASSWORD` before starting the application or seeding the admin account. The defaults use port `4000`, SQLite, and frontend origin `http://localhost:5173`.
+Copy `backend/.env.example` to `backend/.env`. Replace `JWT_SECRET` with a private random value and set a non-placeholder `ADMIN_PASSWORD` before starting the application or seeding the admin account. Set `DEMO_USER_PASSWORD` if you plan to load the demo data. The defaults use port `4000`, SQLite, and frontend origin `http://localhost:5173`.
 
 Then generate the Prisma client, apply the checked-in migration, seed the administrator, and start the API:
 
@@ -48,6 +50,14 @@ npm run dev
 ```
 
 The API health check is available at `GET http://localhost:4000/api/health`.
+
+To populate the database with 12 upcoming sample events and a demo user, configure `DEMO_USER_PASSWORD` (at least six characters) and run:
+
+```sh
+npm run seed:demo
+```
+
+The demo user email is `demo.user@stagepass.local`; its password is the value configured in `DEMO_USER_PASSWORD`. The demo seed can be rerun safely and updates the fixed event codes instead of duplicating them.
 
 ## Frontend setup
 
@@ -79,6 +89,7 @@ Open the local URL printed by Vite, normally `http://localhost:5173`. The backen
 | `ADMIN_NAME` | Seed script | Seeded administrator name | `System Admin` |
 | `ADMIN_EMAIL` | Seed script | Seeded administrator email | `admin@example.com` |
 | `ADMIN_PASSWORD` | Seed script | Password used to create/update the seeded administrator; required | `replace-with-admin-password` |
+| `DEMO_USER_PASSWORD` | Demo seed script | Password for the seeded USER account; at least 6 characters | `replace-with-demo-user-password` |
 | `VITE_API_URL` | Frontend | API base URL used by the browser client | `http://localhost:4000/api` |
 
 The `.env.example` files contain placeholders only. Do not use their placeholder secrets for a deployed environment. The backend currently falls back to the literal `dev-fallback-secret` when `JWT_SECRET` is missing, so always configure a private random value; that development fallback is not suitable for deployment. The seed command deliberately stops if `ADMIN_PASSWORD` is empty.
@@ -93,7 +104,7 @@ npm run prisma:migrate
 npm run seed
 ```
 
-`prisma:migrate` runs `prisma migrate dev` and creates/applies local development migrations. The seed script upserts the configured administrator and assigns the `ADMIN` role. Keep the SQLite database local; database files are ignored by Git.
+`prisma:migrate` runs `prisma migrate dev` and creates/applies local development migrations. `npm run seed` upserts the configured administrator and assigns the `ADMIN` role. `npm run seed:demo` upserts the 12 fixed-code sample events and the `demo.user@stagepass.local` USER account. Keep the SQLite database local; database files are ignored by Git.
 
 ## API endpoints
 
@@ -143,7 +154,7 @@ Results below were measured from the repository on **2026-12-11**. Coverage perc
 | Area | Test result | Coverage | Build |
 | --- | --- | --- | --- |
 | Backend | 9 suites passed; 78 tests passed; 0 failed | 94.11% statements; 95.03% lines | `npm run build` passed (`tsc`) |
-| Frontend | 4 test files passed; 34 tests passed; 0 failed | 90.25% statements across reported files; `frontend/src` 95.59% statements | `npm run build` passed (`tsc -b && vite build`) |
+| Frontend | 5 test files passed; 38 tests passed; 0 failed | 94.20% statements across reported files; `frontend/src` 71.73%, components 100%, pages 98.09% | `npm run build` passed (`tsc -b && vite build`) |
 
 Run backend verification from `backend/`:
 
@@ -161,7 +172,7 @@ npm run test:coverage
 npm run build
 ```
 
-The production TypeScript build excludes `src/__tests__`; Vitest runs those files separately. Coverage output includes frontend config and entrypoint files, which are not directly executed by component tests.
+The production TypeScript build excludes `src/__tests__`; Vitest runs those files separately. Coverage output includes frontend config, entrypoint, and type-only files, which are not directly executed by component tests.
 
 ## Screenshots
 
