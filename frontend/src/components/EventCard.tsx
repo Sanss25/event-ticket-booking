@@ -1,4 +1,5 @@
 import type { EventItem } from '../types';
+import { formatInr } from '../utils/formatCurrency';
 
 const categoryStyles: Record<string, string> = {
   concert: 'from-fuchsia-500/70 via-violet-600/50 to-indigo-900/10',
@@ -7,9 +8,7 @@ const categoryStyles: Record<string, string> = {
   theatre: 'from-rose-500/70 via-pink-700/50 to-indigo-900/10',
 };
 
-function inr(minor: number): string {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(minor / 100);
-}
+const inr = formatInr;
 
 export function EventCard({ event, onBook, bookingBusy = false }: { event: EventItem; onBook: () => void; bookingBusy?: boolean }) {
   const started = new Date(event.dateTime).getTime() <= Date.now();

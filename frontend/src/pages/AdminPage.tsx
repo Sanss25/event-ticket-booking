@@ -9,6 +9,7 @@ import { Toast } from '../components/Toast';
 import { useAuthorizedRequest } from '../hooks/useAuthorizedRequest';
 import type { EventForm, EventItem, EventsResponse } from '../types';
 import { Modal } from '../components/Modal';
+import { formatInr } from '../utils/formatCurrency';
 
 const blankEventForm: EventForm = { eventCode: '', name: '', venue: '', category: 'concert', dateTime: '', ticketPrice: '', seatsAvailable: '' };
 
@@ -22,9 +23,7 @@ function toEventPayload(form: EventForm): Record<string, string | number> {
   return { eventCode: form.eventCode.trim(), name: form.name.trim(), venue: form.venue.trim(), category: form.category, dateTime: new Date(form.dateTime).toISOString(), ticketPriceMinor: Math.round(Number(form.ticketPrice) * 100), seatsAvailable: Number(form.seatsAvailable) };
 }
 
-function inr(minor: number): string {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(minor / 100);
-}
+const inr = formatInr;
 
 export function AdminPage() {
   const request = useAuthorizedRequest();

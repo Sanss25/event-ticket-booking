@@ -8,10 +8,9 @@ import { StatusBadge } from '../components/StatusBadge';
 import { Toast } from '../components/Toast';
 import { useAuthorizedRequest } from '../hooks/useAuthorizedRequest';
 import type { BookingItem } from '../types';
+import { formatInr } from '../utils/formatCurrency';
 
-function inr(minor: number): string {
-  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2 }).format(minor / 100);
-}
+const inr = formatInr;
 
 export function MyBookingsPage() {
   const request = useAuthorizedRequest();
