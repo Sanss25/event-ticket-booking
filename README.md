@@ -177,6 +177,10 @@ The following images are the application screenshots present in `screenshots/`:
 
 ![Event discovery page with filters and event cards](<screenshots/Screenshot 2026-12-11 203701.png>)
 
+### Admin Event Management
+
+![Admin Event Management](screenshots/admin-event-management.png)
+
 ## Tests and builds
 
 Verified on **2026-12-11**:
