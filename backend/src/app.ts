@@ -44,7 +44,8 @@ export function createApp(prismaClient?: PrismaClient): Application {
 
   const app = express();
 
-  app.use(cors({ origin: env.corsOrigin }));
+  const allowedOrigins = env.corsOrigin.split(',').map((origin) => origin.trim()).filter(Boolean);
+  app.use(cors({ origin: allowedOrigins }));
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {

@@ -91,7 +91,7 @@ Open the local address printed by Vite, normally `http://localhost:5173`.
 | --- | --- | --- |
 | `PORT` | Backend | Express listening port (default `4000`) |
 | `NODE_ENV` | Backend | Runtime environment label (default `development`) |
-| `DATABASE_URL` | Backend | Prisma SQLite connection URL (default `file:./prisma/dev.db`) |
+| `DATABASE_URL` | Backend | Prisma SQLite connection URL (example `file:./prod.db`) |
 | `JWT_SECRET` | Backend | Secret used to sign and verify tokens; configure a private value |
 | `JWT_EXPIRES_IN` | Backend | Token lifetime (default `1h`) |
 | `CORS_ORIGIN` | Backend | Allowed frontend origin (default `http://localhost:5173`) |
@@ -112,6 +112,25 @@ npm run seed
 ```
 
 `npm run seed` creates or updates the configured administrator. `npm run seed:demo` upserts 12 upcoming events across the four categories and a demo `USER`. SQLite database files are local development data and should remain untracked.
+
+## Deployment
+
+**Live demo:** _Add deployment URL after publishing._
+
+### Render backend
+
+1. Create a Render Web Service from this repository and set its **Root Directory** to `backend`.
+2. Use `npm install && npm run build` as the build command and `npm run start:prod` as the start command. The production start script applies deployed Prisma migrations, runs the idempotent admin and demo seeds, then starts the API. Render provides the `PORT` environment variable.
+3. Configure `DATABASE_URL`, a private `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `DEMO_USER_PASSWORD`. The `.env.example` documents these variables. Add a persistent disk for SQLite and point `DATABASE_URL` at its mounted file path in production; the example `file:./prod.db` is suitable only when that path is persistent.
+4. Set `CORS_ORIGIN` to the deployed Vercel origin. Multiple allowed origins can be comma-separated, for example the production URL and a preview URL. Set `JWT_EXPIRES_IN` if the default one-hour token lifetime is unsuitable.
+
+### Vercel frontend
+
+1. Import the repository into Vercel and set the **Root Directory** to `frontend`.
+2. Use `npm run build` as the build command and `dist` as the output directory. `frontend/vercel.json` rewrites application routes to `index.html` for client-side routing.
+3. Set `VITE_API_URL` to the Render API base URL ending in `/api` (for example, `https://<your-render-service>.onrender.com/api`). The frontend API client uses this variable as its only API base URL. Add the Vercel origin to the backend `CORS_ORIGIN` allow-list.
+
+Do not put backend secrets in Vercel environment variables or in any `VITE_` variable; Vite variables are exposed to browser code.
 
 ## API reference
 
