@@ -115,7 +115,7 @@ npm run seed
 
 ## Deployment
 
-**Live demo:** _Add deployment URL after publishing._
+**Live demo:** https://event-ticket-booking-dun-delta.vercel.app
 
 ### Render backend
 
@@ -214,4 +214,4 @@ Git history records test-first RED commits followed by implementation GREEN comm
 
 Project records and commit history document assistance from Antigravity (Gemini 4 Hydrogen), OpenAI Codex, and ChatGPT. Antigravity appears in co-author trailers; the history also records Codex assessment-session and ChatGPT conversation references. In this documented workflow, AI assistance supported implementation planning, code changes, debugging, test design and execution, review, and README drafting. The human directed the milestone scope, reviewed and approved changes, and remains responsible for the project and the claims in this document.
 
-I found no project record substantiating Claude usage, so I have not attributed work to Claude.
+Claude was also used during the assessment for reviewing and discussing implementation approaches. The project documentation and prompts folder include the available assessment conversation references.
