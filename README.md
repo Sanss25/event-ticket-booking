@@ -99,7 +99,7 @@ Open the local address printed by Vite, normally `http://localhost:5173`.
 | `DEMO_USER_PASSWORD` | Demo seed | Password for the demo user; at least six characters |
 | `VITE_API_URL` | Frontend | Backend API base URL (default `http://localhost:4000/api`) |
 
-The backend has a development fallback if `JWT_SECRET` is missing. Always set a private secret in local and deployed environments. The checked-in `.env.example` files are templates, not safe production credentials.
+The backend requires a JWT_SECRET environment variable. The server will fail to start if it is missing or blank. No default JWT secret is used.
 
 ## Database migrations and seeds
 
